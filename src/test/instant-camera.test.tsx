@@ -166,7 +166,7 @@ describe("InstantCameraApp (Phase 1 SPA)", () => {
     render(<InstantCameraApp />);
 
     // 1. Intro -> Camera
-    fireEvent.click(screen.getByRole("button", { name: /open the camera/i }));
+    fireEvent.click(screen.getByRole("button", { name: /step into the booth/i }));
     await waitFor(() => {
       expect(screen.getByText(/LIVE VIEW/i)).toBeInTheDocument();
     });
@@ -213,7 +213,7 @@ describe("InstantCameraApp (Phase 1 SPA)", () => {
   it("completes progressive development automatically after 12 seconds without Skip", async () => {
     render(<InstantCameraApp />);
 
-    fireEvent.click(screen.getByRole("button", { name: /open the camera/i }));
+    fireEvent.click(screen.getByRole("button", { name: /step into the booth/i }));
     await waitFor(() => {
       expect(screen.getByText(/LIVE VIEW/i)).toBeInTheDocument();
     });
@@ -249,7 +249,7 @@ describe("InstantCameraApp (Phase 1 SPA)", () => {
 
     render(<InstantCameraApp />);
 
-    fireEvent.click(screen.getByRole("button", { name: /open the camera/i }));
+    fireEvent.click(screen.getByRole("button", { name: /step into the booth/i }));
     await waitFor(() => {
       expect(screen.getByText(/camera access was not allowed/i)).toBeInTheDocument();
     });
@@ -277,7 +277,7 @@ describe("InstantCameraApp (Phase 1 SPA)", () => {
     });
 
     render(<InstantCameraApp />);
-    fireEvent.click(screen.getByRole("button", { name: /open the camera/i }));
+    fireEvent.click(screen.getByRole("button", { name: /step into the booth/i }));
     await waitFor(() => {
       expect(screen.getByText(/LIVE VIEW/i)).toBeInTheDocument();
     });

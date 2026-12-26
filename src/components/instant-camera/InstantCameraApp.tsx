@@ -383,11 +383,15 @@ export function InstantCameraApp() {
       {state.view === "intro" && (
         <section className="intro-scene" aria-labelledby="intro-title">
           <div className="intro-copy">
-            <p className="eyebrow">AFTERGLOW STUDIO</p>
-            <h1 id="intro-title">An instant camera for the browser.</h1>
+            <p className="eyebrow">WELCOME TO AFTERGLOW</p>
+            <h1 id="intro-title">
+              Your Instant
+              <br />
+              Photobooth.
+            </h1>
             <p className="intro-copy__lead">
-              Frame a quiet moment, choose your film stock, and watch the print emerge and develop
-              right on your desk.
+              Step inside, catch the flash, and watch an analog print emerge from the slot—processed
+              entirely on your device with no account or cloud upload.
             </p>
             <div className="intro-actions">
               <button
@@ -395,12 +399,19 @@ export function InstantCameraApp() {
                 className="primary-action"
                 onClick={() => void handleOpenCamera()}
               >
-                Open the camera <ArrowRight size={16} strokeWidth={1.8} />
+                Step into the booth <ArrowRight size={16} strokeWidth={1.8} />
               </button>
-              <button type="button" className="secondary-action" onClick={handleUploadTrigger}>
-                <ImagePlus size={15} strokeWidth={1.7} /> Choose a photo
+              <button type="button" className="text-action" onClick={handleUploadTrigger}>
+                <ImagePlus size={15} strokeWidth={1.7} /> Choose a photo instead
               </button>
             </div>
+            <p className="intro-copy__meta">
+              <span>LIVE CAMERA</span>
+              <span aria-hidden="true">·</span>
+              <span>FILM STOCKS</span>
+              <span aria-hidden="true">·</span>
+              <span>PNG PRINT</span>
+            </p>
           </div>
           <CameraIllustration />
         </section>
@@ -424,11 +435,11 @@ export function InstantCameraApp() {
               <span className="studio-brand__mark" aria-hidden="true" />
               <span>AFTERGLOW</span>
             </button>
-            <span className="studio-header__meta">INSTANT PRINT · 4:3</span>
+            <span className="studio-header__meta">BOOTH LIVE · 4:3</span>
           </header>
 
-          <div className="studio-grid">
-            <div className="studio-stage">
+          <div className="booth-studio">
+            <div className="booth-studio__viewport">
               <CameraViewport
                 videoRef={videoRef}
                 stream={stream}

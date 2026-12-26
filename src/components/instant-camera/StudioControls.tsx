@@ -1,5 +1,5 @@
 import { Camera, Film, FlipHorizontal, ImagePlus } from "lucide-react";
-import { FILM_FILTERS, type FilmFilterId } from "@/lib/photo-processing";
+import { FILM_FILTERS, getFilterStyle, type FilmFilterId } from "@/lib/photo-processing";
 import type { StripSize } from "./types";
 
 type StudioControlsProps = {
@@ -41,40 +41,60 @@ export function StudioControls({
     : "Take photo";
 
   return (
-    <aside className="studio-controls" aria-label="Camera controls">
-      <div className="control-heading">
-        <p className="eyebrow">FILM STOCK</p>
-        <p className="control-heading__title">Choose your light.</p>
-      </div>
-
-      <div className="filter-grid" role="group" aria-label="Film filters">
+    <div className="booth-dock" role="region" aria-label="Camera controls">
+      <div className="booth-dock__filters" role="group" aria-label="Film filters">
         {FILM_FILTERS.map((item) => (
           <button
-            className={`filter-choice ${filter === item.id ? "filter-choice--selected" : ""}`}
+            className={`filter-pill ${filter === item.id ? "filter-pill--selected" : ""}`}
             type="button"
             key={item.id}
             onClick={() => onFilterChange(item.id)}
             aria-pressed={filter === item.id}
           >
             <span
-              className={`filter-choice__swatch filter-choice__swatch--${item.id}`}
-              style={{ filter: item.css }}
+              className={`filter-pill__swatch filter-pill__swatch--${item.id}`}
+              style={{ filter: getFilterStyle(item.id) }}
             />
-            <span className="filter-choice__text">
-              <strong>{item.label}</strong>
-              <small>{item.note}</small>
-            </span>
-            {filter === item.id && <span className="filter-choice__dot" aria-hidden="true" />}
+            <span className="filter-pill__label">{item.label}</span>
           </button>
         ))}
       </div>
 
+      <div className="booth-dock__primary">
+        <button type="button" className="quiet-control" onClick={onSwitchCamera}>
+          <FlipHorizontal size={15} strokeWidth={1.6} />
+          <span>{facingMode === "user" ? "Rear camera" : "Self portrait"}</span>
+        </button>
+
+        <div className="shutter-block">
+          <button
+            type="button"
+            className="shutter-button"
+            aria-label={captureLabel}
+            onClick={onCapture}
+            disabled={!canCapture || isProcessing}
+          >
+            <span className="shutter-button__rim">
+              <span className="shutter-button__face" />
+            </span>
+          </button>
+          <p className="shutter-block__label">
+            {isProcessing
+              ? "PREPARING PRINT"
+              : stripMode
+                ? captureLabel.toUpperCase()
+                : "PRESS SHUTTER"}
+          </p>
+        </div>
+
+        <button type="button" className="quiet-control" onClick={onUpload}>
+          <ImagePlus size={15} strokeWidth={1.6} />
+          <span>Use an image</span>
+        </button>
+      </div>
+
       {stripMode && (
         <div className="strip-options">
-          <div>
-            <p className="eyebrow">PHOTO STRIP</p>
-            <p className="strip-options__hint">One frame at a time.</p>
-          </div>
           <div className="strip-size" role="group" aria-label="Number of strip photos">
             {([3, 4] as const).map((size) => (
               <button
@@ -92,29 +112,6 @@ export function StudioControls({
               </button>
             ))}
           </div>
-        </div>
-      )}
-
-      <div className="shutter-block">
-        <button
-          type="button"
-          className="shutter-button"
-          aria-label={captureLabel}
-          onClick={onCapture}
-          disabled={!canCapture || isProcessing}
-        >
-          <span className="shutter-button__rim">
-            <span className="shutter-button__face" />
-          </span>
-        </button>
-        <p className="shutter-block__label">
-          {isProcessing
-            ? "COMPOSING YOUR STRIP"
-            : stripMode
-              ? captureLabel.toUpperCase()
-              : "PRESS TO KEEP THIS MOMENT"}
-        </p>
-        {stripMode && (
           <div className="strip-counter" aria-live="polite">
             {Array.from({ length: stripSize }, (_, index) => (
               <span
@@ -130,19 +127,8 @@ export function StudioControls({
               {String(stripTaken).padStart(2, "0")} / {String(stripSize).padStart(2, "0")}
             </span>
           </div>
-        )}
-      </div>
-
-      <div className="control-actions">
-        <button type="button" className="quiet-control" onClick={onSwitchCamera}>
-          <FlipHorizontal size={15} strokeWidth={1.6} />
-          <span>{facingMode === "user" ? "Rear camera" : "Self portrait"}</span>
-        </button>
-        <button type="button" className="quiet-control" onClick={onUpload}>
-          <ImagePlus size={15} strokeWidth={1.6} />
-          <span>Use an image</span>
-        </button>
-      </div>
+        </div>
+      )}
 
       {(onEnterStrip || onExitStrip) && (
         <>
@@ -163,6 +149,6 @@ export function StudioControls({
           )}
         </>
       )}
-    </aside>
+    </div>
   );
 }
