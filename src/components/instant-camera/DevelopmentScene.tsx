@@ -43,19 +43,28 @@ export function DevelopmentScene({
           variant={isStrip ? "strip" : "print"}
           developing={started}
           onAnimationEnd={(event) => {
-            if (event.target === event.currentTarget) onComplete();
+            if (event.animationName === "develop-reveal") onComplete();
           }}
         />
         {!started && (
-          <span className="development-tap__prompt"><Sparkles size={15} strokeWidth={1.7} /> Tap to develop</span>
+          <span className="development-tap__prompt">
+            <Sparkles size={15} strokeWidth={1.7} /> Tap to develop
+          </span>
         )}
       </button>
 
       {started ? (
         <div className="development-status" aria-live="polite">
-          <div className="development-status__topline"><span>DEVELOPING</span><span>PLEASE BE PATIENT</span></div>
-          <div className="development-progress"><span /></div>
-          <button type="button" className="skip-link" onClick={onSkip}>Skip development <span aria-hidden="true">↗</span></button>
+          <div className="development-status__topline">
+            <span>DEVELOPING</span>
+            <span>PLEASE BE PATIENT</span>
+          </div>
+          <div className="development-progress">
+            <span />
+          </div>
+          <button type="button" className="skip-link" onClick={onSkip}>
+            Skip development <span aria-hidden="true">↗</span>
+          </button>
         </div>
       ) : (
         <p className="development-scene__note">No shaking. Just a little wonder.</p>

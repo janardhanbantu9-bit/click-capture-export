@@ -3,24 +3,24 @@ import { FILM_FILTERS, type FilmFilterId } from "@/lib/photo-processing";
 import type { StripSize } from "./types";
 
 type StudioControlsProps = {
-  mode: "single" | "strip";
+  mode?: "single" | "strip";
   filter: FilmFilterId;
   onFilterChange: (filter: FilmFilterId) => void;
   onCapture: () => void;
   onSwitchCamera: () => void;
   onUpload: () => void;
-  onEnterStrip: () => void;
-  onExitStrip: () => void;
+  onEnterStrip?: () => void;
+  onExitStrip?: () => void;
   canCapture: boolean;
   isProcessing: boolean;
   facingMode: "user" | "environment";
-  stripSize: StripSize;
-  onStripSizeChange: (size: StripSize) => void;
-  stripTaken: number;
+  stripSize?: StripSize;
+  onStripSizeChange?: (size: StripSize) => void;
+  stripTaken?: number;
 };
 
 export function StudioControls({
-  mode,
+  mode = "single",
   filter,
   onFilterChange,
   onCapture,
@@ -31,9 +31,9 @@ export function StudioControls({
   canCapture,
   isProcessing,
   facingMode,
-  stripSize,
+  stripSize = 3,
   onStripSizeChange,
-  stripTaken,
+  stripTaken = 0,
 }: StudioControlsProps) {
   const stripMode = mode === "strip";
   const captureLabel = stripMode
@@ -56,8 +56,14 @@ export function StudioControls({
             onClick={() => onFilterChange(item.id)}
             aria-pressed={filter === item.id}
           >
-            <span className={`filter-choice__swatch filter-choice__swatch--${item.id}`} style={{ filter: item.css }} />
-            <span className="filter-choice__text"><strong>{item.label}</strong><small>{item.note}</small></span>
+            <span
+              className={`filter-choice__swatch filter-choice__swatch--${item.id}`}
+              style={{ filter: item.css }}
+            />
+            <span className="filter-choice__text">
+              <strong>{item.label}</strong>
+              <small>{item.note}</small>
+            </span>
             {filter === item.id && <span className="filter-choice__dot" aria-hidden="true" />}
           </button>
         ))}
@@ -74,9 +80,13 @@ export function StudioControls({
               <button
                 type="button"
                 key={size}
-                className={stripSize === size ? "strip-size__button strip-size__button--active" : "strip-size__button"}
+                className={
+                  stripSize === size
+                    ? "strip-size__button strip-size__button--active"
+                    : "strip-size__button"
+                }
                 aria-pressed={stripSize === size}
-                onClick={() => onStripSizeChange(size)}
+                onClick={() => onStripSizeChange?.(size)}
               >
                 {size} frames
               </button>
@@ -93,15 +103,32 @@ export function StudioControls({
           onClick={onCapture}
           disabled={!canCapture || isProcessing}
         >
-          <span className="shutter-button__rim"><span className="shutter-button__face" /></span>
+          <span className="shutter-button__rim">
+            <span className="shutter-button__face" />
+          </span>
         </button>
-        <p className="shutter-block__label">{isProcessing ? "COMPOSING YOUR STRIP" : stripMode ? captureLabel.toUpperCase() : "PRESS TO KEEP THIS MOMENT"}</p>
+        <p className="shutter-block__label">
+          {isProcessing
+            ? "COMPOSING YOUR STRIP"
+            : stripMode
+              ? captureLabel.toUpperCase()
+              : "PRESS TO KEEP THIS MOMENT"}
+        </p>
         {stripMode && (
           <div className="strip-counter" aria-live="polite">
             {Array.from({ length: stripSize }, (_, index) => (
-              <span className={index < stripTaken ? "strip-counter__dot strip-counter__dot--filled" : "strip-counter__dot"} key={index} />
+              <span
+                className={
+                  index < stripTaken
+                    ? "strip-counter__dot strip-counter__dot--filled"
+                    : "strip-counter__dot"
+                }
+                key={index}
+              />
             ))}
-            <span>{String(stripTaken).padStart(2, "0")} / {String(stripSize).padStart(2, "0")}</span>
+            <span>
+              {String(stripTaken).padStart(2, "0")} / {String(stripSize).padStart(2, "0")}
+            </span>
           </div>
         )}
       </div>
@@ -117,18 +144,24 @@ export function StudioControls({
         </button>
       </div>
 
-      <div className="mode-divider" />
-      {stripMode ? (
-        <button type="button" className="mode-link" onClick={onExitStrip}>
-          <Camera size={15} strokeWidth={1.6} />
-          <span>Back to single photo</span>
-        </button>
-      ) : (
-        <button type="button" className="mode-link" onClick={onEnterStrip}>
-          <Film size={15} strokeWidth={1.6} />
-          <span>Make a photo strip</span>
-          <span aria-hidden="true">↗</span>
-        </button>
+      {(onEnterStrip || onExitStrip) && (
+        <>
+          <div className="mode-divider" />
+          {stripMode && onExitStrip ? (
+            <button type="button" className="mode-link" onClick={onExitStrip}>
+              <Camera size={15} strokeWidth={1.6} />
+              <span>Back to single photo</span>
+            </button>
+          ) : (
+            onEnterStrip && (
+              <button type="button" className="mode-link" onClick={onEnterStrip}>
+                <Film size={15} strokeWidth={1.6} />
+                <span>Make a photo strip</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            )
+          )}
+        </>
       )}
     </aside>
   );

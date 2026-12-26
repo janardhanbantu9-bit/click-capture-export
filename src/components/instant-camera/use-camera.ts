@@ -12,54 +12,81 @@ function explainCameraError(error: unknown): string {
   return "The camera could not be opened. You can try again or choose a photo instead.";
 }
 
+function stopTracks(mediaStream: MediaStream | null) {
+  mediaStream?.getTracks().forEach((track) => track.stop());
+}
+
 export function useCamera() {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [facingMode, setFacingMode] = useState<FacingMode>("environment");
   const [error, setError] = useState<string | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const requestIdRef = useRef(0);
 
   const stop = useCallback(() => {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
+    requestIdRef.current += 1;
+    stopTracks(streamRef.current);
     streamRef.current = null;
     setStream(null);
   }, []);
 
-  const start = useCallback(async (requestedFacing: FacingMode = facingMode): Promise<boolean> => {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setError("This browser cannot open a camera. You can still choose a photo from your device.");
-      return false;
-    }
+  const start = useCallback(
+    async (requestedFacing: FacingMode = facingMode): Promise<boolean> => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setError(
+          "This browser cannot open a camera. You can still choose a photo from your device.",
+        );
+        return false;
+      }
 
-    try {
-      const nextStream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {
-          facingMode: { ideal: requestedFacing },
-          width: { ideal: 1600 },
-          height: { ideal: 1200 },
-        },
-      });
-      streamRef.current?.getTracks().forEach((track) => track.stop());
-      streamRef.current = nextStream;
-      setStream(nextStream);
-      setFacingMode(requestedFacing);
-      setError(null);
-      return true;
-    } catch (cameraError) {
-      setError(explainCameraError(cameraError));
-      return false;
-    }
-  }, [facingMode]);
+      const requestId = ++requestIdRef.current;
+
+      try {
+        const nextStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: { ideal: requestedFacing },
+            width: { ideal: 1600 },
+            height: { ideal: 1200 },
+          },
+        });
+
+        // If stop() or a newer start() ran while getUserMedia was pending, discard this stream.
+        if (requestId !== requestIdRef.current) {
+          stopTracks(nextStream);
+          return false;
+        }
+
+        stopTracks(streamRef.current);
+        streamRef.current = nextStream;
+        setStream(nextStream);
+        setFacingMode(requestedFacing);
+        setError(null);
+        return true;
+      } catch (cameraError) {
+        if (requestId !== requestIdRef.current) {
+          return false;
+        }
+        setError(explainCameraError(cameraError));
+        return false;
+      }
+    },
+    [facingMode],
+  );
 
   const switchCamera = useCallback(async () => {
     const nextFacing = facingMode === "user" ? "environment" : "user";
     await start(nextFacing);
   }, [facingMode, start]);
 
-  useEffect(() => () => {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-  }, []);
+  useEffect(
+    () => () => {
+      requestIdRef.current += 1;
+      stopTracks(streamRef.current);
+      streamRef.current = null;
+    },
+    [],
+  );
 
   return { stream, facingMode, error, start, stop, switchCamera };
 }

@@ -27,9 +27,15 @@ export function FilmFrame({
     >
       <div className="film-frame__photo">
         <img
-          className={developing ? "film-frame__image film-frame__image--developing" : "film-frame__image"}
+          className={
+            developing ? "film-frame__image film-frame__image--developing" : "film-frame__image"
+          }
           src={src}
-          alt={variant === "strip" ? "Combined three or four photograph strip" : "Your developed instant photograph"}
+          alt={
+            variant === "strip"
+              ? "Combined three or four photograph strip"
+              : "Your developed instant photograph"
+          }
         />
       </div>
       <figcaption className="film-frame__metadata">

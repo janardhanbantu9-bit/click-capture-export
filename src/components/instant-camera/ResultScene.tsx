@@ -4,20 +4,22 @@ import type { CapturedPhoto } from "./types";
 
 type ResultSceneProps = {
   photo: CapturedPhoto;
-  isStrip: boolean;
+  isStrip?: boolean;
   number: string;
   caption: string;
+  isExporting?: boolean;
   onRetake: () => void;
   onDownload: () => void;
-  onMakeStrip: () => void;
+  onMakeStrip?: () => void;
   onBackToCamera: () => void;
 };
 
 export function ResultScene({
   photo,
-  isStrip,
+  isStrip = false,
   number,
   caption,
+  isExporting = false,
   onRetake,
   onDownload,
   onMakeStrip,
@@ -35,18 +37,31 @@ export function ResultScene({
 
       <div className="result-print-wrap">
         <div className="result-print-wrap__orb" />
-        <FilmFrame src={photo.src} number={number} caption={caption} variant={isStrip ? "strip" : "print"} />
-        <div className="result-print-wrap__stamp"><span>DEVELOPED</span><span>WITH LOVE</span></div>
+        <FilmFrame
+          src={photo.src}
+          number={number}
+          caption={caption}
+          variant={isStrip ? "strip" : "print"}
+        />
+        <div className="result-print-wrap__stamp">
+          <span>DEVELOPED</span>
+          <span>WITH LOVE</span>
+        </div>
       </div>
 
       <div className="result-actions">
-        <button type="button" className="primary-action" onClick={onDownload}>
-          <Download size={16} strokeWidth={1.8} /> Save to device
+        <button
+          type="button"
+          className="primary-action"
+          onClick={onDownload}
+          disabled={isExporting}
+        >
+          <Download size={16} strokeWidth={1.8} /> {isExporting ? "Preparing PNG…" : "Download PNG"}
         </button>
         <button type="button" className="secondary-action" onClick={onRetake}>
           <RotateCcw size={15} strokeWidth={1.7} /> Retake
         </button>
-        {!isStrip && (
+        {!isStrip && onMakeStrip && (
           <button type="button" className="secondary-action" onClick={onMakeStrip}>
             <ArrowRight size={15} strokeWidth={1.7} /> Make a photo strip
           </button>

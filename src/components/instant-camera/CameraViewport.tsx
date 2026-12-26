@@ -37,11 +37,15 @@ export function CameraViewport({
           <span className="viewfinder__corner viewfinder__corner--tr" />
           <span className="viewfinder__corner viewfinder__corner--bl" />
           <span className="viewfinder__corner viewfinder__corner--br" />
-          <div className="viewfinder__live-label"><span /> LIVE VIEW</div>
+          <div className="viewfinder__live-label">
+            <span /> LIVE VIEW
+          </div>
         </>
       ) : (
         <div className="viewfinder__empty">
-          <div className="viewfinder__empty-lens"><span /></div>
+          <div className="viewfinder__empty-lens">
+            <span />
+          </div>
           <p className="eyebrow">YOUR VIEWFINDER</p>
           <p className="viewfinder__message">
             {cameraError ? "The camera has not opened yet." : "A little room for the moment."}
@@ -51,7 +55,9 @@ export function CameraViewport({
           </button>
         </div>
       )}
-      <div className="viewfinder__bottom-label">FRAME YOUR MOMENT <span>•</span> 4:3</div>
+      <div className="viewfinder__bottom-label">
+        FRAME YOUR MOMENT <span>•</span> 4:3
+      </div>
     </div>
   );
 }
