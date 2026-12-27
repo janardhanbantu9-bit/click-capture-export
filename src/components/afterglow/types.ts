@@ -1,0 +1,25 @@
+export type AfterglowFilterId = "original" | "blackwhite" | "blue" | "red";
+export type BorderId = "cranberry" | "evergreen" | "classic" | "black";
+export type ExportFormat = "photo-strip" | "story";
+export type StripSide = "left" | "right";
+export type DecorationKind = "sticker" | "text";
+
+export type AfterglowPhoto = {
+  id: string;
+  blob: Blob;
+  src: string;
+  filter: AfterglowFilterId;
+};
+
+export type Decoration = {
+  id: string;
+  kind: DecorationKind;
+  content: string;
+  x: number;
+  y: number;
+  scale: number;
+  rotation: number;
+  color: string;
+  font: "serif" | "italic" | "sans" | "script" | "mono";
+  side: StripSide;
+};

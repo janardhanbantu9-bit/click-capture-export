@@ -1,10 +1,16 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { InstantCameraApp } from "@/components/instant-camera/InstantCameraApp";
+import { AfterglowExperience } from "@/components/afterglow/AfterglowExperience";
 import "./styles.css";
+import "./styles/afterglow-experience.css";
 
-createRoot(document.getElementById("root")!).render(
+const rootElement = document.getElementById("root");
+if (!rootElement) {
+  throw new Error("Afterglow could not find the application root element.");
+}
+
+createRoot(rootElement).render(
   <StrictMode>
-    <InstantCameraApp />
+    <AfterglowExperience />
   </StrictMode>,
 );
