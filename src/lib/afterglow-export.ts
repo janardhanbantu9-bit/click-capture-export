@@ -4,6 +4,7 @@ import type {
   BorderId,
   Decoration,
   ExportFormat,
+  TemplateLayout,
 } from "@/components/afterglow/types";
 
 const FILTER_CSS: Record<AfterglowFilterId, string> = {
@@ -122,7 +123,6 @@ type StripLayout = {
   x: number;
   y: number;
   width: number;
-  frameHeight: number;
   frameGap: number;
   padding: number;
   footerHeight: number;
@@ -137,11 +137,22 @@ function drawStrip(
     filter: AfterglowFilterId;
     caption: string;
     decorations: Decoration[];
+    layout: TemplateLayout;
   },
 ) {
   if (!images.length) return;
 
-  const photoHeight = images.length * layout.frameHeight + (images.length - 1) * layout.frameGap;
+  const isGrid = options.layout === "grid";
+  const frameWidth = isGrid ? (layout.width - layout.frameGap) / 2 : layout.width;
+  const frameHeight = isGrid
+    ? frameWidth * 0.78
+    : options.layout === "single"
+      ? layout.width * 1.16
+      : options.layout === "triptych"
+        ? layout.width / 1.78
+        : layout.width / 1.23;
+  const rows = isGrid ? Math.ceil(images.length / 2) : images.length;
+  const photoHeight = rows * frameHeight + Math.max(0, rows - 1) * layout.frameGap;
   const paperWidth = layout.width + layout.padding * 2;
   const paperHeight = photoHeight + layout.padding * 2 + layout.footerHeight;
   const paperX = layout.x - layout.padding;
@@ -157,9 +168,35 @@ function drawStrip(
   ctx.restore();
 
   images.forEach((image, index) => {
-    const frameY = layout.y + index * (layout.frameHeight + layout.frameGap);
-    drawCover(ctx, image, layout.x, frameY, layout.width, layout.frameHeight, FILTER_CSS[options.filter]);
+    const column = isGrid ? index % 2 : 0;
+    const row = isGrid ? Math.floor(index / 2) : index;
+    const frameX = layout.x + column * (frameWidth + layout.frameGap);
+    const frameY = layout.y + row * (frameHeight + layout.frameGap);
+    drawCover(ctx, image, frameX, frameY, frameWidth, frameHeight, FILTER_CSS[options.filter]);
   });
+
+  if (options.layout === "tape") {
+    const tapeInk = options.border === "cranberry" ? "#fff3ec" : "#6b3347";
+    ctx.save();
+    ctx.fillStyle = tapeInk;
+    ctx.font = `500 ${Math.max(8, layout.padding * 0.48)}px ${MONO_FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.translate(paperX + layout.padding * 0.48, paperY + paperHeight / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("AFTERGLOW", 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = tapeInk;
+    ctx.font = `500 ${Math.max(8, layout.padding * 0.48)}px ${MONO_FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.translate(paperX + paperWidth - layout.padding * 0.48, paperY + paperHeight / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.fillText("AFTERGLOW", 0, 0);
+    ctx.restore();
+  }
 
   const ink = options.border === "classic" ? "#56323c" : "#fff7ef";
   ctx.fillStyle = ink;
@@ -199,6 +236,7 @@ export async function exportAfterglowPrint(
     filter: AfterglowFilterId;
     caption: string;
     decorations: Decoration[];
+    layout: TemplateLayout;
   },
 ): Promise<Blob> {
   if (!photos.length) throw new Error("There are no photographs to export yet.");
@@ -206,7 +244,7 @@ export async function exportAfterglowPrint(
   const images = await Promise.all(photos.map((photo) => createImageBitmap(photo.blob)));
   try {
     const leftImages = images.slice(0, 4);
-    const rightImages = images.slice(4, 8);
+    const rightImages = images.slice(0, 4);
     const hasRightStrip = rightImages.length > 0;
     const isStory = options.format === "story";
     const canvas = document.createElement("canvas");
@@ -214,12 +252,20 @@ export async function exportAfterglowPrint(
     canvas.height = isStory ? 1920 : 1700;
 
     const stripCount = hasRightStrip ? 2 : 1;
-    const stripWidth = isStory ? (hasRightStrip ? 340 : 460) : hasRightStrip ? 420 : 520;
-    const frameHeight = stripWidth * 0.72;
+    const stripWidth = isStory ? 340 : 420;
     const frameGap = isStory ? 10 : 13;
     const padding = isStory ? 18 : 24;
     const footerHeight = isStory ? 92 : 112;
-    const photoHeight = leftImages.length * frameHeight + Math.max(0, leftImages.length - 1) * frameGap;
+    const gridFrameWidth = (stripWidth - frameGap) / 2;
+    const frameHeight = options.layout === "grid"
+      ? gridFrameWidth * 0.78
+      : options.layout === "single"
+        ? stripWidth * 1.16
+        : options.layout === "triptych"
+          ? stripWidth / 1.78
+          : stripWidth / 1.23;
+    const rows = options.layout === "grid" ? Math.ceil(leftImages.length / 2) : leftImages.length;
+    const photoHeight = rows * frameHeight + Math.max(0, rows - 1) * frameGap;
     const paperHeight = photoHeight + padding * 2 + footerHeight;
     const paperWidth = stripWidth + padding * 2;
     const stripGap = isStory ? 70 : 56;
@@ -252,7 +298,6 @@ export async function exportAfterglowPrint(
         x: firstX + padding,
         y: topY + padding,
         width: stripWidth,
-        frameHeight,
         frameGap,
         padding,
         footerHeight,
@@ -269,7 +314,6 @@ export async function exportAfterglowPrint(
           x: firstX + paperWidth + stripGap + padding,
           y: topY + padding,
           width: stripWidth,
-          frameHeight,
           frameGap,
           padding,
           footerHeight,

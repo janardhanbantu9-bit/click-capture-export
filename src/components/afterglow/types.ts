@@ -1,6 +1,8 @@
 export type AfterglowFilterId = "original" | "blackwhite" | "blue" | "red";
 export type BorderId = "cranberry" | "evergreen" | "classic" | "black";
 export type ExportFormat = "photo-strip" | "story";
+export type CaptureCount = 1 | 3 | 4;
+export type TemplateLayout = "vertical" | "grid" | "single" | "noir" | "tape" | "triptych";
 export type StripSide = "left" | "right";
 export type DecorationKind = "sticker" | "text";
 
