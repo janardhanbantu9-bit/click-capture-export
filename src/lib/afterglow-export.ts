@@ -9,9 +9,14 @@ import type {
 
 const FILTER_CSS: Record<AfterglowFilterId, string> = {
   original: "none",
-  blackwhite: "grayscale(1) contrast(1.12)",
-  blue: "saturate(0.88) hue-rotate(165deg) contrast(1.04)",
-  red: "sepia(0.34) saturate(1.42) hue-rotate(315deg) contrast(1.04)",
+  "golden-hour": "brightness(1.03) contrast(1.12) saturate(1.25) sepia(0.12) hue-rotate(-5deg)",
+  "rich-contrast": "brightness(1.0) contrast(1.25) saturate(1.1)",
+  "warm-film": "brightness(1.02) contrast(1.1) saturate(1.15) sepia(0.18) hue-rotate(-8deg)",
+  "studio-glow": "brightness(1.06) contrast(1.08) saturate(1.2)",
+  "noir-deep": "brightness(1.08) contrast(1.3) grayscale(1)",
+  sunkissed: "brightness(1.04) contrast(1.15) saturate(1.3) sepia(0.08)",
+  velvet: "brightness(0.98) contrast(1.22) saturate(1.18) hue-rotate(-3deg)",
+  "matte-warm": "brightness(1.0) contrast(1.05) saturate(1.1) sepia(0.15) hue-rotate(-6deg)",
 };
 
 const BORDER_COLORS: Record<BorderId, string> = {

@@ -42,10 +42,15 @@ const EJECTION_MS = 1900;
 const DEVELOPMENT_MS = 12000;
 
 const FILTERS: { id: AfterglowFilterId; label: string; note: string }[] = [
-  { id: "original", label: "Original", note: "Natural light" },
-  { id: "blackwhite", label: "Black & white", note: "Silver gelatin" },
-  { id: "blue", label: "Blue", note: "After hours" },
-  { id: "red", label: "Red", note: "Darkroom" },
+  { id: "original", label: "Natural", note: "No filter" },
+  { id: "golden-hour", label: "Golden Hour", note: "Warm sunlit glow" },
+  { id: "rich-contrast", label: "Rich Contrast", note: "Deep, defined tones" },
+  { id: "warm-film", label: "Warm Film", note: "Soft amber warmth" },
+  { id: "studio-glow", label: "Studio Glow", note: "Bright, gentle finish" },
+  { id: "noir-deep", label: "Noir Deep", note: "Rich monochrome" },
+  { id: "sunkissed", label: "Sunkissed", note: "Golden skin tones" },
+  { id: "velvet", label: "Velvet", note: "Muted, rich color" },
+  { id: "matte-warm", label: "Matte Warm", note: "Soft warm finish" },
 ];
 
 const BORDER_OPTIONS: { id: BorderId; label: string; color: string }[] = [
@@ -867,7 +872,7 @@ export function AfterglowExperience() {
             <div className={`agx-camera-housing ${countdown !== null ? "is-counting" : ""}`}>
               <div className="agx-camera-housing-top"><span className="agx-camera-lens-dot" /><span className="agx-camera-led" /><span className="agx-meta">LIVE VIEW / 4:3</span></div>
               <div className="agx-live-frame">
-                {stream ? <video ref={videoRef} autoPlay muted playsInline className="agx-live-video" style={{ filter: filterCss(activeFilter) }} aria-label="Live camera preview" /> : (
+                {stream ? <video ref={videoRef} autoPlay muted playsInline className={`agx-live-video ${facingMode === "user" ? "agx-live-video--selfie" : ""}`} style={{ filter: filterCss(activeFilter) }} aria-label="Live camera preview" /> : (
                   <div className="agx-camera-empty"><div className="agx-empty-lens"><Camera size={28} /></div><p>{cameraError ?? "The booth is ready when you are."}</p><button type="button" className="agx-small-button" onClick={() => void start()}>Try camera again</button><button type="button" className="agx-small-text" onClick={triggerUpload}>Use a photograph instead</button></div>
                 )}
                 <div className="agx-viewfinder-guides" aria-hidden="true"><span /><span /><span /><span /></div>
@@ -880,8 +885,8 @@ export function AfterglowExperience() {
 
             <aside className="agx-camera-console" aria-label="Camera controls">
               <div className="agx-camera-console__heading">
-                <span className="agx-overline">FILM SELECTOR</span>
-                <span className="agx-meta">01—04</span>
+                <span className="agx-overline">FILTER LOOKS</span>
+                <span className="agx-meta">01-09</span>
               </div>
               <div className="agx-filter-rail" role="group" aria-label="Choose film filter">
                 <div className="agx-filter-rail__scroll">

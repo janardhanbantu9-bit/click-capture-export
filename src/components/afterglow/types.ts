@@ -1,4 +1,4 @@
-export type AfterglowFilterId = "original" | "blackwhite" | "blue" | "red";
+export type AfterglowFilterId = "original" | "golden-hour" | "rich-contrast" | "warm-film" | "studio-glow" | "noir-deep" | "sunkissed" | "velvet" | "matte-warm";
 export type BorderId = "cranberry" | "evergreen" | "classic" | "black";
 export type ExportFormat = "photo-strip" | "story";
 export type CaptureCount = 1 | 3 | 4;
